@@ -16,8 +16,15 @@ final class HomeController
             return;
         }
 
+        $sort = $_GET['sort'] ?? $_SESSION['plan_sort'] ?? 'due_date';
+        if (!in_array($sort, ['title', 'due_date', 'priority'], true)) {
+            $sort = 'due_date';
+        }
+        $_SESSION['plan_sort'] = $sort;
+
         $this->view->render('home', 'Персональный планировщик', [
-            'plans' => $this->plans->all($userId),
+            'plans' => $this->plans->all($userId, $sort),
+            'planSort' => $sort,
             'tasks' => $this->tasks->all($userId),
             'csrf' => Csrf::token(),
         ]);

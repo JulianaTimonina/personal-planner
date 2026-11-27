@@ -19,9 +19,9 @@ final class PlanService
     {
     }
 
-    public function all(int $userId): array
+    public function all(int $userId, string $sort = 'due_date'): array
     {
-        return array_map($this->withProgress(...), $this->repository()->all($userId));
+        return array_map($this->withProgress(...), $this->repository()->all($userId, $sort));
     }
 
     public function find(int $userId, int $id): ?array

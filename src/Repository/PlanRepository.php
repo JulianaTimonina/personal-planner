@@ -11,9 +11,15 @@ final class PlanRepository
     {
     }
 
-    public function all(int $userId): array
+    public function all(int $userId, string $sort = 'due_date'): array
     {
-        return $this->query(self::WITH_COUNTS . ' WHERE p.user_id = :user_id GROUP BY p.id ORDER BY p.id',
+        $order = match ($sort) {
+            'title' => 'p.title ASC',
+            'priority' => 'p.priority DESC NULLS LAST, p.due_date ASC NULLS LAST, p.title ASC',
+            default => 'p.due_date ASC NULLS LAST, p.priority DESC NULLS LAST, p.title ASC',
+        };
+
+        return $this->query(self::WITH_COUNTS . " WHERE p.user_id = :user_id GROUP BY p.id ORDER BY $order, p.id",
             ['user_id' => $userId])->fetchAll(PDO::FETCH_ASSOC);
     }
 

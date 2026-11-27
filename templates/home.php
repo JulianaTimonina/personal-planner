@@ -2,6 +2,7 @@
 <?php if ($data['plans'] === []): ?>
     <p>У тебя пока нет планов.</p>
 <?php else: ?>
+    <?php require __DIR__ . '/components/sort-select.php'; ?>
     <div class="plan-grid">
         <?php foreach ($data['plans'] as $plan): ?>
             <?php require __DIR__ . '/components/plan-card.php'; ?>

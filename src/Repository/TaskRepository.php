@@ -11,12 +11,14 @@ final class TaskRepository
     {
         $params = ['owner' => $userId];
         $condition = 'plan_id IS NULL';
+        $order = 'due_date ASC NULLS LAST, priority DESC NULLS LAST, id';
         if ($planId !== null) {
             $condition = 'plan_id = :plan';
             $params['plan'] = $planId;
+            $order = 'id';
         }
 
-        return $this->query("SELECT * FROM tasks WHERE user_id = :owner AND $condition ORDER BY id",
+        return $this->query("SELECT * FROM tasks WHERE user_id = :owner AND $condition ORDER BY $order",
             $params)->fetchAll(PDO::FETCH_ASSOC);
     }
 
