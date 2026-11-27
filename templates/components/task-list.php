@@ -4,19 +4,21 @@
     <ul class="task-list">
         <?php foreach ($data['tasks'] as $task): ?>
             <li>
-                <label>
+                <label class="task-label">
                     <input type="checkbox" data-task-completion="<?= (int) $task['id'] ?>"
                            data-csrf="<?= View::escape($data['csrf']) ?>"
                            data-saved-completion="<?= $task['is_completed'] ? 'true' : 'false' ?>"
                            <?= $task['is_completed'] ? 'checked' : '' ?>>
-                    <strong><?= View::escape($task['title']) ?></strong>
+                    <span class="task-copy">
+                        <strong><?= View::escape($task['title']) ?></strong>
+                        <?php if ($task['due_date'] !== null): ?>
+                            <small><?= View::escape($task['due_date']) ?></small>
+                        <?php endif; ?>
+                    </span>
                 </label>
                 <span role="alert" data-completion-error></span>
-                <?php if ($task['due_date'] !== null): ?>
-                    <span>Срок: <?= View::escape($task['due_date']) ?></span>
-                <?php endif; ?>
                 <?php if ($task['priority'] !== null): ?>
-                    <span>Приоритет: <?= View::escape(PlanService::PRIORITIES[$task['priority']]) ?></span>
+                    <span class="task-priority" data-priority="<?= (int) $task['priority'] ?>"><?= View::escape(PlanService::PRIORITIES[$task['priority']]) ?></span>
                 <?php endif; ?>
                 <div class="plan-actions">
                     <a href="/tasks/<?= (int) $task['id'] ?>/edit">Редактировать</a>

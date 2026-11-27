@@ -8,9 +8,10 @@
     <script src="/assets/app.js" defer></script>
 </head>
 <body>
-    <main class="page">
-        <?php if (Session::userId() !== null): ?>
-            <form method="post" action="/logout">
+    <?php $isNewPlan = $template === 'plans/form' && $data['action'] === '/plans'; ?>
+    <main class="page<?= $isNewPlan ? ' page--new-plan' : '' ?>">
+        <?php if ($template === 'home' && Session::userId() !== null): ?>
+            <form class="logout" method="post" action="/logout">
                 <input type="hidden" name="csrf_token" value="<?= View::escape(Csrf::token()) ?>">
                 <button type="submit">Выйти</button>
             </form>

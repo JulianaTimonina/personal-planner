@@ -1,5 +1,5 @@
 <form method="get" action="/">
-    <label for="plan-sort">Сортировка планов</label>
+    <label class="visually-hidden" for="plan-sort">Сортировка планов</label>
     <select id="plan-sort" name="sort" onchange="this.form.requestSubmit()">
         <option value="title"<?= $data['planSort'] === 'title' ? ' selected' : '' ?>>По названию</option>
         <option value="due_date"<?= $data['planSort'] === 'due_date' ? ' selected' : '' ?>>По сроку</option>
