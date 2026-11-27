@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 final class HomeController
 {
-    public function __construct(private View $view, private PlanService $plans)
+    public function __construct(private View $view, private PlanService $plans, private TaskService $tasks)
     {
     }
 
@@ -18,6 +18,7 @@ final class HomeController
 
         $this->view->render('home', 'Персональный планировщик', [
             'plans' => $this->plans->all($userId),
+            'tasks' => $this->tasks->all($userId),
             'csrf' => Csrf::token(),
         ]);
     }

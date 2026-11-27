@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+
+final class TaskService
+{
+    public const DEFAULTS = ['title' => '', 'due_date' => '', 'priority' => ''];
+
+    public function __construct(private Closure $database)
+    {
+    }
+
+    public function all(int $userId, ?int $planId = null): array
+    {
+        return $this->repository()->all($userId, $planId);
+    }
+
+    public function find(int $userId, int $id): ?array
+    {
+        return $this->repository()->find($userId, $id);
+    }
+
+    public function save(int $userId, ?int $planId, ?int $taskId, array $input): array
+    {
+        [$values, $fields, $errors] = PlanService::validateCommonFields($input);
+        if ($errors !== []) {
+            return ['values' => $values, 'errors' => $errors];
+        }
+
+        $repository = $this->repository();
+        $saved = $taskId === null
+            ? $repository->create($userId, $planId, $fields)
+            : $repository->update($userId, $taskId, $fields);
+
+        return ['saved' => $saved];
+    }
+
+    public function delete(int $userId, int $id): bool
+    {
+        return $this->repository()->delete($userId, $id);
+    }
+
+    private function repository(): TaskRepository
+    {
+        return new TaskRepository(($this->database)());
+    }
+}

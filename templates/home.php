@@ -8,4 +8,6 @@
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+<h2>Свободные задачи</h2>
+<?php require __DIR__ . '/components/task-list.php'; ?>
 <?php require __DIR__ . '/components/add-button.php'; ?>

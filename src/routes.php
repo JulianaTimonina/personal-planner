@@ -10,6 +10,9 @@ return [
         '/plans/new' => $plans->form(...),
         '/plans/{id}' => $plans->show(...),
         '/plans/{id}/edit' => $plans->form(...),
+        '/tasks/new' => $tasks->createForm(...),
+        '/plans/{id}/tasks/new' => $tasks->createForm(...),
+        '/tasks/{id}/edit' => $tasks->editForm(...),
     ],
     'POST' => [
         '/login' => $auth->login(...),
@@ -18,5 +21,9 @@ return [
         '/plans' => $plans->save(...),
         '/plans/{id}/edit' => $plans->save(...),
         '/plans/{id}/delete' => $plans->delete(...),
+        '/tasks' => $tasks->create(...),
+        '/plans/{id}/tasks' => $tasks->create(...),
+        '/tasks/{id}/edit' => $tasks->update(...),
+        '/tasks/{id}/delete' => $tasks->delete(...),
     ],
 ];

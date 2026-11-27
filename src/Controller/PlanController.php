@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class PlanController
 {
-    public function __construct(private View $view, private PlanService $plans)
+    public function __construct(private View $view, private PlanService $plans, private TaskService $tasks)
     {
     }
 
@@ -16,7 +16,11 @@ final class PlanController
 
         $plan = $this->find($userId, $id);
         if ($plan !== null) {
-            $this->view->render('plans/show', $plan['title'], ['plan' => $plan]);
+            $this->view->render('plans/show', $plan['title'], [
+                'plan' => $plan,
+                'tasks' => $this->tasks->all($userId, $id),
+                'csrf' => Csrf::token(),
+            ]);
         }
     }
 

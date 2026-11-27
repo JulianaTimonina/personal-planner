@@ -6,7 +6,8 @@
     <?php require __DIR__ . '/progress.php'; ?>
     <div class="plan-actions">
         <a href="/plans/<?= (int) $plan['id'] ?>/edit">Редактировать</a>
-        <form method="post" action="/plans/<?= (int) $plan['id'] ?>/delete" data-confirm-delete>
+        <form method="post" action="/plans/<?= (int) $plan['id'] ?>/delete"
+              data-confirm-delete="Удалить план? Связанные с ним задачи тоже будут удалены.">
             <input type="hidden" name="csrf_token" value="<?= View::escape($data['csrf']) ?>">
             <button type="submit">Удалить</button>
         </form>

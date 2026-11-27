@@ -33,9 +33,43 @@ final class PlanService
 
     public function save(int $userId, ?int $id, array $input): array
     {
+        [$values, $fields, $errors] = self::validateCommonFields($input);
+        foreach (['description', 'color'] as $name) {
+            $value = $input[$name] ?? '';
+            if (!is_string($value) || str_contains($value, "\0") || !preg_match('//u', $value)) {
+                $errors[$name] = 'Недопустимое значение.';
+            }
+            $values[$name] = is_string($value) ? $value : '';
+            $fields[$name] = trim($values[$name]);
+        }
+
+        if (!isset(self::COLORS[$fields['color']])) {
+            $errors['color'] = 'Выберите цвет из списка.';
+        }
+        if ($errors !== []) {
+            return ['values' => $values, 'errors' => $errors];
+        }
+
+        $fields['description'] = $fields['description'] === '' ? null : $fields['description'];
+
+        $repository = $this->repository();
+        if ($id === null) {
+            return ['id' => $repository->create($userId, $fields)];
+        }
+
+        return ['id' => $repository->update($userId, $id, $fields) ? $id : null];
+    }
+
+    public function delete(int $userId, int $id): bool
+    {
+        return $this->repository()->delete($userId, $id);
+    }
+
+    public static function validateCommonFields(array $input): array
+    {
         $values = [];
         $errors = [];
-        foreach (array_keys(self::DEFAULTS) as $name) {
+        foreach (['title', 'due_date', 'priority'] as $name) {
             $value = $input[$name] ?? '';
             $values[$name] = is_string($value) ? $value : '';
             if (!is_string($value) || str_contains($value, "\0") || !preg_match('//u', $value)) {
@@ -59,31 +93,15 @@ final class PlanService
         if ($fields['priority'] !== '' && !isset(self::PRIORITIES[$fields['priority']])) {
             $errors['priority'] = 'Выберите приоритет из списка.';
         }
-        if (!isset(self::COLORS[$fields['color']])) {
-            $errors['color'] = 'Выберите цвет из списка.';
-        }
-        if ($errors !== []) {
-            return ['values' => $values, 'errors' => $errors];
-        }
-
-        foreach (['description', 'due_date', 'priority'] as $name) {
+        foreach (['due_date', 'priority'] as $name) {
             if ($fields[$name] === '') {
                 $fields[$name] = null;
             }
         }
 
-        $repository = $this->repository();
-        if ($id === null) {
-            return ['id' => $repository->create($userId, $fields)];
-        }
-
-        return ['id' => $repository->update($userId, $id, $fields) ? $id : null];
+        return [$values, $fields, $errors];
     }
 
-    public function delete(int $userId, int $id): bool
-    {
-        return $this->repository()->delete($userId, $id);
-    }
 
     private function repository(): PlanRepository
     {
@@ -92,6 +110,6 @@ final class PlanService
 
     private function withProgress(array $plan): array
     {
-        return $plan + ['progress' => PlanProgress::calculate(0, 0)];
+        return $plan + ['progress' => PlanProgress::calculate((int) $plan['task_count'], (int) $plan['completed_count'])];
     }
 }

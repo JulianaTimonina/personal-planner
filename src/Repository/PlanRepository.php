@@ -3,19 +3,23 @@ declare(strict_types=1);
 
 final class PlanRepository
 {
+    private const WITH_COUNTS = 'SELECT p.*, COUNT(t.id) AS task_count,
+        COUNT(t.id) FILTER (WHERE t.is_completed) AS completed_count
+        FROM plans p LEFT JOIN tasks t ON t.user_id = p.user_id AND t.plan_id = p.id';
+
     public function __construct(private PDO $db)
     {
     }
 
     public function all(int $userId): array
     {
-        return $this->query('SELECT * FROM plans WHERE user_id = :user_id ORDER BY id',
+        return $this->query(self::WITH_COUNTS . ' WHERE p.user_id = :user_id GROUP BY p.id ORDER BY p.id',
             ['user_id' => $userId])->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function find(int $userId, int $id): ?array
     {
-        $plan = $this->query('SELECT * FROM plans WHERE user_id = :user_id AND id = :id',
+        $plan = $this->query(self::WITH_COUNTS . ' WHERE p.user_id = :user_id AND p.id = :id GROUP BY p.id',
             ['user_id' => $userId, 'id' => $id])->fetch(PDO::FETCH_ASSOC);
 
         return $plan === false ? null : $plan;

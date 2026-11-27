@@ -1,6 +1,6 @@
 document.addEventListener('submit', (event) => {
     if (event.target.matches('[data-confirm-delete]')
-        && !window.confirm('Удалить план? Связанные с ним задачи тоже будут удалены.')) {
+        && !window.confirm(event.target.dataset.confirmDelete)) {
         event.preventDefault();
     }
 });

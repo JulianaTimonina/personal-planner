@@ -13,4 +13,5 @@
 <?php require __DIR__ . '/../components/progress.php'; ?>
 <p><a href="/plans/<?= (int) $plan['id'] ?>/edit">Редактировать план</a></p>
 <h2>Задачи</h2>
-<p>В этом плане пока нет задач.</p>
+<?php require __DIR__ . '/../components/task-list.php'; ?>
+<?php require __DIR__ . '/../components/add-button.php'; ?>

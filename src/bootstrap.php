@@ -14,6 +14,9 @@ require_once __DIR__ . '/Repository/PlanRepository.php';
 require_once __DIR__ . '/Service/PlanProgress.php';
 require_once __DIR__ . '/Service/PlanService.php';
 require_once __DIR__ . '/Controller/PlanController.php';
+require_once __DIR__ . '/Repository/TaskRepository.php';
+require_once __DIR__ . '/Service/TaskService.php';
+require_once __DIR__ . '/Controller/TaskController.php';
 
 Session::start();
 
@@ -25,5 +28,7 @@ $database = static function (): PDO {
 
 $auth = new AuthController($view, new AuthService($database));
 $planService = new PlanService($database);
-$home = new HomeController($view, $planService);
-$plans = new PlanController($view, $planService);
+$taskService = new TaskService($database);
+$home = new HomeController($view, $planService, $taskService);
+$plans = new PlanController($view, $planService, $taskService);
+$tasks = new TaskController($view, $taskService, $planService);
