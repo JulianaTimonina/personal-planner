@@ -52,6 +52,21 @@ final class TaskRepository
         )->rowCount() === 1;
     }
 
+    public function setCompletion(int $userId, int $id, bool $completed): ?array
+    {
+        $statement = $this->db->prepare(
+            'UPDATE tasks SET is_completed = :completed WHERE user_id = :owner AND id = :id
+             RETURNING plan_id, is_completed'
+        );
+        $statement->bindValue(':completed', $completed, PDO::PARAM_BOOL);
+        $statement->bindValue(':owner', $userId, PDO::PARAM_INT);
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+        $task = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $task === false ? null : $task;
+    }
+
     public function delete(int $userId, int $id): bool
     {
         return $this->query('DELETE FROM tasks WHERE user_id = :owner AND id = :id',

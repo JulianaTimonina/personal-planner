@@ -34,6 +34,36 @@ final class TaskService
         return ['saved' => $saved];
     }
 
+    public function setCompletion(int $userId, int $id, bool $completed): ?array
+    {
+        $db = ($this->database)();
+        $db->beginTransaction();
+        try {
+            $task = (new TaskRepository($db))->setCompletion($userId, $id, $completed);
+            $result = null;
+            if ($task !== null) {
+                $planProgress = null;
+                if ($task['plan_id'] !== null) {
+                    $planId = (int) $task['plan_id'];
+                    $plan = (new PlanRepository($db))->find($userId, $planId);
+                    $planProgress = ['id' => $planId] + PlanProgress::calculate(
+                        (int) $plan['task_count'],
+                        (int) $plan['completed_count'],
+                    );
+                }
+                $result = ['is_completed' => (bool) $task['is_completed'], 'plan' => $planProgress];
+            }
+            $db->commit();
+
+            return $result;
+        } catch (Throwable $error) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     public function delete(int $userId, int $id): bool
     {
         return $this->repository()->delete($userId, $id);

@@ -14,6 +14,9 @@ return [
         '/plans/{id}/tasks/new' => $tasks->createForm(...),
         '/tasks/{id}/edit' => $tasks->editForm(...),
     ],
+    'PATCH' => [
+        '/api/tasks/{id}/completion' => $tasks->updateCompletion(...),
+    ],
     'POST' => [
         '/login' => $auth->login(...),
         '/register' => $auth->register(...),

@@ -127,6 +127,10 @@ a {
     overflow-wrap: anywhere;
 }
 
+.task-list input[data-task-completion]:checked + strong {
+    text-decoration: line-through;
+}
+
 .plan-form {
     display: grid;
     gap: 1rem;

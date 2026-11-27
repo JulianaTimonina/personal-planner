@@ -4,8 +4,14 @@
     <ul class="task-list">
         <?php foreach ($data['tasks'] as $task): ?>
             <li>
-                <strong><?= View::escape($task['title']) ?></strong>
-                <span><?= $task['is_completed'] ? 'Выполнена' : 'Не выполнена' ?></span>
+                <label>
+                    <input type="checkbox" data-task-completion="<?= (int) $task['id'] ?>"
+                           data-csrf="<?= View::escape($data['csrf']) ?>"
+                           data-saved-completion="<?= $task['is_completed'] ? 'true' : 'false' ?>"
+                           <?= $task['is_completed'] ? 'checked' : '' ?>>
+                    <strong><?= View::escape($task['title']) ?></strong>
+                </label>
+                <span role="alert" data-completion-error></span>
                 <?php if ($task['due_date'] !== null): ?>
                     <span>Срок: <?= View::escape($task['due_date']) ?></span>
                 <?php endif; ?>

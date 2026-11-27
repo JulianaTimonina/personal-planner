@@ -49,6 +49,51 @@ final class TaskController
         }
     }
 
+    public function updateCompletion(int $id): void
+    {
+        $userId = Session::userId();
+        if ($userId === null) {
+            $this->json(401, ['error' => 'Войди снова, чтобы сохранить отметку.']);
+            return;
+        }
+        if (!Csrf::isValid($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+            $this->json(403, ['error' => 'Обнови страницу и попробуй ещё раз.']);
+            return;
+        }
+
+        try {
+            $payload = json_decode((string) file_get_contents('php://input'), flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            $this->json(400, ['error' => 'Не удалось прочитать запрос.']);
+            return;
+        }
+        if (!is_object($payload) || !is_bool($payload->is_completed ?? null)) {
+            $this->json(422, ['error' => 'Нужно передать состояние отметки: true или false.']);
+            return;
+        }
+
+        try {
+            $result = $this->tasks->setCompletion($userId, $id, $payload->is_completed);
+        } catch (Throwable $error) {
+            error_log('Could not save task completion: ' . $error->getMessage());
+            $this->json(500, ['error' => 'Не удалось сохранить отметку. Попробуй ещё раз.']);
+            return;
+        }
+        if ($result === null) {
+            $this->json(404, ['error' => 'Задача не найдена.']);
+            return;
+        }
+
+        $this->json(200, $result);
+    }
+
+    private function json(int $status, array $body): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
     public function delete(int $id): void
     {
         $userId = $this->requireUser(write: true);
