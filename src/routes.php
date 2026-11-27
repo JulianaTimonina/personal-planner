@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 return [
     'GET' => [
-        '/' => static fn () => $view->render('home', 'Персональный планировщик'),
+        '/' => $home->show(...),
+        '/login' => $auth->showLogin(...),
+        '/register' => $auth->showRegister(...),
+    ],
+    'POST' => [
+        '/login' => $auth->login(...),
+        '/register' => $auth->register(...),
+        '/logout' => $auth->logout(...),
     ],
 ];

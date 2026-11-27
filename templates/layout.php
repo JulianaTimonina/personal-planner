@@ -9,6 +9,12 @@
 </head>
 <body>
     <main class="page">
+        <?php if (Session::userId() !== null): ?>
+            <form method="post" action="/logout">
+                <input type="hidden" name="csrf_token" value="<?= View::escape(Csrf::token()) ?>">
+                <button type="submit">Выйти</button>
+            </form>
+        <?php endif; ?>
         <?php require $templatePath; ?>
     </main>
 </body>
