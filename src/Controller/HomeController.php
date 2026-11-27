@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 final class HomeController
 {
-    public function __construct(private View $view)
+    public function __construct(private View $view, private PlanService $plans)
     {
     }
 
     public function show(): void
     {
-        if (Session::userId() === null) {
+        $userId = Session::userId();
+        if ($userId === null) {
             header('Location: /login');
             return;
         }
 
-        $this->view->render('home', 'Персональный планировщик');
+        $this->view->render('home', 'Персональный планировщик', [
+            'plans' => $this->plans->all($userId),
+            'csrf' => Csrf::token(),
+        ]);
     }
 }

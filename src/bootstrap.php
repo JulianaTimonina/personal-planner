@@ -10,6 +10,10 @@ require_once __DIR__ . '/Repository/UserRepository.php';
 require_once __DIR__ . '/Service/AuthService.php';
 require_once __DIR__ . '/Controller/AuthController.php';
 require_once __DIR__ . '/Controller/HomeController.php';
+require_once __DIR__ . '/Repository/PlanRepository.php';
+require_once __DIR__ . '/Service/PlanProgress.php';
+require_once __DIR__ . '/Service/PlanService.php';
+require_once __DIR__ . '/Controller/PlanController.php';
 
 Session::start();
 
@@ -20,4 +24,6 @@ $database = static function (): PDO {
 };
 
 $auth = new AuthController($view, new AuthService($database));
-$home = new HomeController($view);
+$planService = new PlanService($database);
+$home = new HomeController($view, $planService);
+$plans = new PlanController($view, $planService);
