@@ -49,23 +49,61 @@ final class PlanService
         if (!isset(self::COLORS[$fields['color']])) {
             $errors['color'] = 'Выберите цвет из списка.';
         }
+        if ($id === null && !isset($errors['due_date']) && self::isPastDueDate($fields['due_date'])) {
+            $errors['due_date'] = 'Срок должен быть сегодня или позже.';
+        }
         if ($errors !== []) {
             return ['values' => $values, 'errors' => $errors];
         }
 
         $fields['description'] = $fields['description'] === '' ? null : $fields['description'];
 
-        $repository = $this->repository();
         if ($id === null) {
-            return ['id' => $repository->create($userId, $fields)];
+            return ['id' => $this->repository()->create($userId, $fields)];
         }
 
-        return ['id' => $repository->update($userId, $id, $fields) ? $id : null];
+        $db = ($this->database)();
+        $repository = new PlanRepository($db);
+        $db->beginTransaction();
+        try {
+            $plan = $repository->lockForSave($userId, $id);
+            if ($plan === null) {
+                return ['id' => null];
+            }
+
+            $dueDate = $fields['due_date'];
+            if ($dueDate !== $plan['due_date'] && $dueDate !== null) {
+                if (self::isPastDueDate($dueDate)) {
+                    return ['values' => $values, 'errors' => ['due_date' => 'Срок должен быть сегодня или позже.']];
+                }
+
+                $latestTaskDate = (new TaskRepository($db))->latestDueDate($userId, $id);
+                if ($latestTaskDate !== null && $dueDate < $latestTaskDate) {
+                    return ['values' => $values, 'errors' => ['due_date' => 'Срок плана не может быть раньше срока его задач.']];
+                }
+            }
+
+            $saved = $repository->update($userId, $id, $fields);
+            $db->commit();
+
+            return ['id' => $saved ? $id : null];
+        } finally {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+        }
     }
 
     public function delete(int $userId, int $id): bool
     {
         return $this->repository()->delete($userId, $id);
+    }
+
+    public static function isPastDueDate(?string $dueDate): bool
+    {
+        $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow'));
+
+        return $dueDate !== null && $dueDate < $today->format('Y-m-d');
     }
 
     public static function validateCommonFields(array $input): array

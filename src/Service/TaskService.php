@@ -22,16 +22,56 @@ final class TaskService
     public function save(int $userId, ?int $planId, ?int $taskId, array $input): array
     {
         [$values, $fields, $errors] = PlanService::validateCommonFields($input);
+        $dueDate = $fields['due_date'];
+        if ($taskId === null && !isset($errors['due_date']) && PlanService::isPastDueDate($dueDate)) {
+            $errors['due_date'] = 'Срок должен быть сегодня или позже.';
+        }
         if ($errors !== []) {
             return ['values' => $values, 'errors' => $errors];
         }
 
-        $repository = $this->repository();
-        $saved = $taskId === null
-            ? $repository->create($userId, $planId, $fields)
-            : $repository->update($userId, $taskId, $fields);
+        if ($taskId === null && $planId === null) {
+            return ['saved' => $this->repository()->create($userId, null, $fields)];
+        }
 
-        return ['saved' => $saved];
+        $db = ($this->database)();
+        $repository = new TaskRepository($db);
+        $db->beginTransaction();
+        try {
+            $plan = null;
+            if ($planId !== null) {
+                $plan = (new PlanRepository($db))->lockForSave($userId, $planId);
+                if ($plan === null) {
+                    return ['saved' => false];
+                }
+            }
+
+            if ($taskId !== null) {
+                $task = $repository->find($userId, $taskId, forUpdate: true);
+                if ($task === null || ($task['plan_id'] === null ? null : (int) $task['plan_id']) !== $planId) {
+                    return ['saved' => false];
+                }
+                if ($dueDate !== $task['due_date'] && PlanService::isPastDueDate($dueDate)) {
+                    return ['values' => $values, 'errors' => ['due_date' => 'Срок должен быть сегодня или позже.']];
+                }
+            }
+
+            $planDueDate = $plan['due_date'] ?? null;
+            if ($dueDate !== null && $planDueDate !== null && $dueDate > $planDueDate) {
+                return ['values' => $values, 'errors' => ['due_date' => 'Срок задачи не может быть позже срока плана.']];
+            }
+
+            $saved = $taskId === null
+                ? $repository->create($userId, $planId, $fields)
+                : $repository->update($userId, $taskId, $fields);
+            $db->commit();
+
+            return ['saved' => $saved];
+        } finally {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+        }
     }
 
     public function setCompletion(int $userId, int $id, bool $completed): ?array

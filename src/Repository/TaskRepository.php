@@ -21,12 +21,19 @@ final class TaskRepository
             $params)->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function find(int $userId, int $id): ?array
+    public function find(int $userId, int $id, bool $forUpdate = false): ?array
     {
-        $task = $this->query('SELECT * FROM tasks WHERE user_id = :owner AND id = :id',
+        $sql = 'SELECT * FROM tasks WHERE user_id = :owner AND id = :id';
+        $task = $this->query($sql . ($forUpdate ? ' FOR UPDATE' : ''),
             ['owner' => $userId, 'id' => $id])->fetch(PDO::FETCH_ASSOC);
 
         return $task === false ? null : $task;
+    }
+
+    public function latestDueDate(int $userId, int $planId): ?string
+    {
+        return $this->query('SELECT MAX(due_date) FROM tasks WHERE user_id = :owner AND plan_id = :plan',
+            ['owner' => $userId, 'plan' => $planId])->fetchColumn();
     }
 
     public function create(int $userId, ?int $planId, array $fields): bool

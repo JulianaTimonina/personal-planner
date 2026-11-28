@@ -31,6 +31,14 @@ final class PlanRepository
         return $plan === false ? null : $plan;
     }
 
+    public function lockForSave(int $userId, int $id): ?array
+    {
+        $plan = $this->query('SELECT due_date FROM plans WHERE user_id = :user_id AND id = :id FOR UPDATE',
+            ['user_id' => $userId, 'id' => $id])->fetch(PDO::FETCH_ASSOC);
+
+        return $plan === false ? null : $plan;
+    }
+
     public function create(int $userId, array $fields): int
     {
         return (int) $this->query(
