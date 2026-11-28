@@ -15,7 +15,6 @@ final class TaskRepository
         if ($planId !== null) {
             $condition = 'plan_id = :plan';
             $params['plan'] = $planId;
-            $order = 'id';
         }
 
         return $this->query("SELECT * FROM tasks WHERE user_id = :owner AND $condition ORDER BY $order",
