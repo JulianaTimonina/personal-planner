@@ -43,6 +43,9 @@ final class PlanService
             $fields[$name] = trim($values[$name]);
         }
 
+        if (!isset($errors['description']) && preg_match('/.{251}/su', $fields['description']) === 1) {
+            $errors['description'] = 'Описание должно содержать не больше 250 символов.';
+        }
         if (!isset(self::COLORS[$fields['color']])) {
             $errors['color'] = 'Выберите цвет из списка.';
         }
@@ -80,6 +83,10 @@ final class PlanService
         $fields = array_map('trim', $values);
         if ($fields['title'] === '') {
             $errors['title'] = 'Введите название.';
+        } elseif (preg_match('/\R/u', $values['title']) === 1) {
+            $errors['title'] = 'Название должно быть в одну строку.';
+        } elseif (preg_match('/.{51}/u', $fields['title']) === 1) {
+            $errors['title'] = 'Название должно содержать не больше 50 символов.';
         }
 
         $date = $fields['due_date'];
