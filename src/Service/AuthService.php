@@ -11,6 +11,10 @@ final class AuthService
     public function register(string $email, string $password): array
     {
         $errors = $this->validate($email, $password);
+        if (!isset($errors['password']) && preg_match('/(*UCP)\A\S{4,}\z/u', $password) !== 1) {
+            $errors['password'] = 'Пароль должен содержать минимум 4 символа без пробелов.';
+        }
+
         if ($errors !== []) {
             return $errors;
         }
