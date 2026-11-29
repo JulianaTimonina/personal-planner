@@ -73,6 +73,21 @@ small, .plan-description, .plan-meta, .section-heading > span, .plan-navigation 
 .section-heading form { flex: 1; }
 .section-heading select { width: 100%; }
 
+.plan-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+}
+.plan-stats > div {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+}
+.plan-stats dt { color: var(--text-secondary); font-size: 0.85rem; }
+.plan-stats dd { margin: 0; font-size: 1.4rem; font-weight: 650; }
+
 .plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 [data-plan-color="#DBEAFE"] { --plan-tint: var(--card-blue); --plan-ink: #86c9df; }
 [data-plan-color="#DCFCE7"] { --plan-tint: var(--card-green); --plan-ink: #90d1af; }
